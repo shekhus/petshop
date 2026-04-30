@@ -20,7 +20,7 @@ process.on('uncaughtException', (err) => {
 });
 
 // Database Connection
-// connectDatabase(); // Currently commented out - uncomment to enable database connection
+connectDatabase();
 
 // Cloudinary Configuration for Image/File Management
 cloudinary.config({

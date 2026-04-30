@@ -19,28 +19,39 @@ const cloudinary = require('cloudinary');
  * @access Public
  */
 exports.registerUser = asyncErrorHandler(async (req, res, next) => {
-    // Upload user avatar to Cloudinary
-    const myCloud = await cloudinary.v2.uploader.upload(req.body.avatar, {
-        folder: "avatars",
-        width: 150,
-        crop: "scale",
-    });
-
     const { name, email, gender, password } = req.body;
 
-    // Create new user with uploaded avatar
+    let avatarData = {
+        public_id: "avatars/default",
+        url: "https://res.cloudinary.com/demo/image/upload/v1/avatars/default",
+    };
+
+    // Upload avatar to Cloudinary only if credentials and avatar data are provided
+    if (
+        req.body.avatar &&
+        process.env.CLOUDINARY_NAME &&
+        process.env.CLOUDINARY_API_KEY &&
+        process.env.CLOUDINARY_API_SECRET
+    ) {
+        const myCloud = await cloudinary.v2.uploader.upload(req.body.avatar, {
+            folder: "avatars",
+            width: 150,
+            crop: "scale",
+        });
+        avatarData = {
+            public_id: myCloud.public_id,
+            url: myCloud.secure_url,
+        };
+    }
+
     const user = await User.create({
         name,
         email,
         gender,
         password,
-        avatar: {
-            public_id: myCloud.public_id,
-            url: myCloud.secure_url,
-        },
+        avatar: avatarData,
     });
 
-    // Send JWT token in response
     sendToken(user, 201, res);
 });
 

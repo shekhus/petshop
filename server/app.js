@@ -8,7 +8,6 @@ const express = require('express');
 const path = require('path');
 const bodyParser = require('body-parser');
 const cookieParser = require('cookie-parser');
-const {initAppBootstrap} = require('./utils/bootstrap.js');
 const fileUpload = require('express-fileupload');
 
 // Initialize Express application
@@ -41,7 +40,6 @@ app.use('/api/v1', payment);
 // Deployment Configuration
 __dirname = path.resolve();
 console.log(__dirname);
-initAppBootstrap(); // Initialize application bootstrap utilities
 
 // Production vs Development Environment Setup
 if (process.env.NODE_ENV === 'production') {
@@ -57,7 +55,10 @@ if (process.env.NODE_ENV === 'production') {
     });
 }
 
-// Export the configured Express application
+// Global error handler — must be last middleware
+const errorMiddleware = require('./middlewares/validator/errorHandler');
+app.use(errorMiddleware);
+
 module.exports = app;
 
 
@@ -269,4 +270,3 @@ module.exports = app;
 
 
 
-const errorPayment = require('./controllers/paymentController');
