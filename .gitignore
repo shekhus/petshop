@@ -33,3 +33,9 @@ reports/
 # Misc
 .cache/
 
+# Environment config (contains secrets)
+server/config/config.env
+
+# Claude Code internal files
+.claude/
+
